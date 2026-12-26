@@ -22,6 +22,25 @@
   },
   "categories": [
     {
+      "name": "Bailey's Playlist 2026",
+      "easy": [
+        "Love", "Heart", "Baby", "Time", "Home",
+        "Night", "Life", "Stay", "Feel", "Dream",
+        "Eyes", "Mind", "World", "Forever", "Together",
+        "Smile", "Kiss", "Good", "Bad", "Tears"
+      ],
+      "medium": [
+        "Summer", "Lonely", "Blue", "Falling", "Beautiful",
+        "Wild", "Ocean", "Heaven", "Angel", "Sorry",
+        "Goodbye", "Maybe", "Someone", "Young", "Remember"
+      ],
+      "hard": [
+        "Apartment", "Ghost", "Orange", "Homesick", "Passenger",
+        "Coffee", "Roses", "Sweater", "California", "Midnight",
+        "Dancing", "Broken", "Somewhere", "Stranger", "Photograph"
+      ]
+    },
+    {
       "name": "Broadway Musicals",
       "easy": [
         "Tomorrow", "Dream", "Love", "Heart", "Life",
@@ -228,25 +247,6 @@
         "Tropical", "Coconut", "Pineapple", "Watermelon", "Lemonade",
         "Pool", "Swim", "Sand", "Cruise", "Car",
         "Kissing", "Romance", "Friends", "Midnight", "Rhythm"
-      ]
-    },
-    {
-      "name": "Bailey's Playlist 2026",
-      "easy": [
-        "Love", "Heart", "Baby", "Time", "Home",
-        "Night", "Life", "Stay", "Feel", "Dream",
-        "Eyes", "Mind", "World", "Forever", "Together",
-        "Smile", "Kiss", "Good", "Bad", "Tears"
-      ],
-      "medium": [
-        "Summer", "Lonely", "Blue", "Falling", "Beautiful",
-        "Wild", "Ocean", "Heaven", "Angel", "Sorry",
-        "Goodbye", "Maybe", "Someone", "Young", "Remember"
-      ],
-      "hard": [
-        "Apartment", "Ghost", "Orange", "Homesick", "Passenger",
-        "Coffee", "Roses", "Sweater", "California", "Midnight",
-        "Dancing", "Broken", "Somewhere", "Stranger", "Photograph"
       ]
     }
   ]
