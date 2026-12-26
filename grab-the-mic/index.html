@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#141414">
+<title>Grab the Mic - Grego Edition</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header><h1>Grab the Mic <span>Grego Edition</span></h1></header>
+  <nav class="carousel" id="carousel" aria-label="Expansion decks"></nav>
+  <section class="stage">
+    <div class="pile" id="pile" aria-hidden="true">
+      <div class="under"><div class="art" id="under-art"></div></div>
+      <div class="deck" id="deck">
+        <div class="card is-down" id="card">
+          <div class="face front" id="front">
+            <div class="art" id="front-art"></div>
+            <p class="word" id="word"></p>
+            <div class="mics" id="mics"></div>
+          </div>
+          <div class="face back"><div class="art" id="back-art"></div></div>
+        </div>
+      </div>
+    </div>
+    <p class="error" id="error" hidden>Could not load the decks. Reload to try again.</p>
+  </section>
+  <footer>
+    <button class="flip" id="flip" type="button">Flip a card</button>
+    <p class="count" id="count">0 cards</p>
+  </footer>
+  <p class="sr" id="live" aria-live="polite"></p>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,253 @@
+{
+  "game": "Grab the Mic",
+  "version": "1.0",
+  "total_categories": 12,
+  "cards_per_category": 50,
+  "difficulty_key": {
+    "easy": {
+      "microphones": 1,
+      "song_options": "7+",
+      "cards": 20
+    },
+    "medium": {
+      "microphones": 2,
+      "song_options": "4-6",
+      "cards": 15
+    },
+    "hard": {
+      "microphones": 3,
+      "song_options": 3,
+      "cards": 15
+    }
+  },
+  "categories": [
+    {
+      "name": "Broadway Musicals",
+      "easy": [
+        "Tomorrow", "Dream", "Love", "Heart", "Life",
+        "Time", "Tonight", "Dance", "Sing", "Song",
+        "World", "Home", "Friend", "Beautiful", "Believe",
+        "Heaven", "Angel", "Fire", "Fly", "Together"
+      ],
+      "medium": [
+        "Magic", "Wish", "Freedom", "Change", "Story",
+        "Hero", "King", "Queen", "Money", "Family",
+        "Goodbye", "Remember", "Chance", "Alive", "Trouble"
+      ],
+      "hard": [
+        "Broadway", "Spotlight", "Applause", "Curtain", "Theatre",
+        "Stage", "Superstar", "Kingdom", "Castle", "Fate",
+        "Stranger", "Dreamer", "Impossible", "Seasons", "Memory"
+      ]
+    },
+    {
+      "name": "90s-2000s",
+      "easy": [
+        "Baby", "Crazy", "Blue", "Fly", "Love",
+        "Beautiful", "Angel", "Goodbye", "Kiss", "Summer",
+        "Rain", "Sorry", "Party", "Music", "Sweet",
+        "Lonely", "Smile", "Tonight", "Forever", "Heart"
+      ],
+      "medium": [
+        "Butterfly", "Teenage", "Girlfriend", "Toxic", "Stronger",
+        "Believe", "Trouble", "Falling", "Heaven", "Hero",
+        "Jump", "Shake", "Everybody", "Somebody", "Break"
+      ],
+      "hard": [
+        "Complicated", "Kryptonite", "Waterfalls", "Unpretty", "Hollaback",
+        "Skater", "Glamorous", "Temperature", "Apologize", "Unwritten",
+        "Boulevard", "Incomplete", "Crawling", "Numb", "Graduation"
+      ]
+    },
+    {
+      "name": "Throwbacks (60s-80s)",
+      "easy": [
+        "Love", "Baby", "Heart", "Dream", "Rain",
+        "Blue", "Sweet", "Sugar", "Honey", "Money",
+        "Freedom", "Heaven", "Angel", "Dance", "Dancing",
+        "Forever", "Together", "Sunshine", "Wonderful", "Goodbye"
+      ],
+      "medium": [
+        "Midnight", "Saturday", "Sunday", "Fever", "Magic",
+        "Telephone", "Radio", "River", "Bridge", "Train",
+        "Highway", "Gold", "Silver", "Paradise", "Celebration"
+      ],
+      "hard": [
+        "Superstition", "Revolution", "Satisfaction", "Material", "Uptown",
+        "Downtown", "Mustang", "Venus", "Twist", "Shout",
+        "Caroline", "Imagine", "Yesterday", "Rocket", "Moonlight"
+      ]
+    },
+    {
+      "name": "2010s",
+      "easy": [
+        "Happy", "Love", "Fire", "Dance", "Stars",
+        "Sorry", "Perfect", "Hello", "Work", "Wild",
+        "Girls", "Young", "Ocean", "Lonely", "Gold",
+        "Beautiful", "Dreams", "Alive", "Light", "Tonight"
+      ],
+      "medium": [
+        "Closer", "Thunder", "Believer", "Paradise", "Animals",
+        "Attention", "Memories", "Issues", "Waves", "Team",
+        "Ride", "Ghost", "Sugar", "Somebody", "Shake"
+      ],
+      "hard": [
+        "Royals", "Havana", "Titanium", "Cheerleader", "Riptide",
+        "Pompeii", "Heathens", "Clarity", "Budapest", "Despacito",
+        "Chandelier", "Counting", "Stressed", "Elastic", "Unwritten"
+      ]
+    },
+    {
+      "name": "Christmas",
+      "easy": [
+        "Snow", "Winter", "Cold", "White", "Bells",
+        "Joy", "Peace", "Night", "Light", "Love",
+        "Baby", "Home", "Star", "Santa", "Christmas",
+        "Holiday", "Dance", "Sing", "Morning", "Heaven"
+      ],
+      "medium": [
+        "Merry", "Jingle", "Reindeer", "Sleigh", "Holly",
+        "Mistletoe", "December", "Silver", "Green", "Red",
+        "Wish", "Wonder", "Angel", "Midnight", "Family"
+      ],
+      "hard": [
+        "Noel", "Bethlehem", "Shepherd", "Rudolph", "Icicle",
+        "Evergreen", "Stocking", "Tinsel", "Gingerbread", "Sugarplum",
+        "Nutcracker", "Chimney", "Garland", "Candle", "Yuletide"
+      ]
+    },
+    {
+      "name": "Halloween",
+      "easy": [
+        "Monster", "Ghost", "Witch", "Devil", "Black",
+        "Moon", "Night", "Dark", "Shadow", "Magic",
+        "Crazy", "Love", "Baby", "Dance", "Fire",
+        "Dead", "Alive", "Bad", "Trouble", "Fear"
+      ],
+      "medium": [
+        "Zombie", "Vampire", "Spell", "Poison", "Scream",
+        "Nightmare", "Strange", "Wicked", "Blood", "Bones",
+        "Evil", "Mystery", "Midnight", "Darkness", "Freak"
+      ],
+      "hard": [
+        "Skeleton", "Haunted", "Werewolf", "Frankenstein", "Creature",
+        "Graveyard", "Cobweb", "Spider", "Howl", "Demon",
+        "Curse", "Possession", "Superstition", "Moonlight", "Stranger"
+      ]
+    },
+    {
+      "name": "Girl Power & Power Ballads",
+      "easy": [
+        "Love", "Heart", "Strong", "Woman", "Girl",
+        "Beautiful", "Believe", "Dream", "Fire", "Heaven",
+        "Angel", "Tears", "Cry", "Goodbye", "Never",
+        "Again", "Alive", "Free", "Baby", "Forever"
+      ],
+      "medium": [
+        "Stronger", "Survivor", "Fighter", "Respect", "Queen",
+        "Power", "Diamond", "Hero", "Wings", "Freedom",
+        "Brave", "Shine", "Rise", "Higher", "Without"
+      ],
+      "hard": [
+        "Unbreakable", "Unstoppable", "Independent", "Courage", "Fearless",
+        "Victory", "Glory", "Miracle", "Emotion", "Destiny",
+        "Proud", "Enough", "Voice", "Stand", "Somebody"
+      ]
+    },
+    {
+      "name": "Rock",
+      "easy": [
+        "Love", "Baby", "Heart", "Dream", "Fire",
+        "Rock", "Roll", "Wild", "Free", "Crazy",
+        "Sweet", "Black", "Light", "Rain", "Storm",
+        "Heaven", "Devil", "Dance", "Woman", "Alive"
+      ],
+      "medium": [
+        "Thunder", "Lightning", "Highway", "Road", "Rebel",
+        "Paradise", "Prison", "Midnight", "Electric", "Radio",
+        "Train", "Jungle", "Runaway", "Roses", "Broken"
+      ],
+      "hard": [
+        "Creep", "Zombie", "Lithium", "Gypsy", "Hurricane",
+        "Bullet", "Chains", "Velvet", "Leather", "Ballroom",
+        "Spirit", "Machine", "Heartbreaker", "Wanted", "Glory"
+      ]
+    },
+    {
+      "name": "Pop Anthems",
+      "easy": [
+        "Love", "Dance", "Party", "Baby", "Tonight",
+        "Crazy", "Beautiful", "Perfect", "Sorry", "Good",
+        "Sweet", "Fire", "Light", "Shine", "Star",
+        "Dream", "Heart", "Kiss", "Wild", "Young"
+      ],
+      "medium": [
+        "Sugar", "Diamond", "Gold", "Fame", "Music",
+        "Rhythm", "Beat", "Move", "Shake", "Body",
+        "Work", "Freedom", "Somebody", "Everybody", "Forever"
+      ],
+      "hard": [
+        "Fantasy", "Electric", "Dangerous", "Color", "Pink",
+        "Green", "Red", "Blue", "Moon", "Sun",
+        "Sky", "High", "Low", "Hands", "Girl"
+      ]
+    },
+    {
+      "name": "Movie Soundtracks",
+      "easy": [
+        "Love", "Friend", "Family", "Dream", "Magic",
+        "Hero", "World", "Life", "Heart", "Believe",
+        "Together", "Home", "Stars", "Sky", "Fly",
+        "Dance", "Sing", "Happy", "Beautiful", "Time"
+      ],
+      "medium": [
+        "Wish", "Remember", "Trouble", "Stranger", "Wild",
+        "Free", "Run", "Chance", "Change", "Color",
+        "Light", "Fire", "Night", "Road", "Journey"
+      ],
+      "hard": [
+        "Somewhere", "Rainbow", "Adventure", "Dreamer", "Superstar",
+        "Goodbye", "Forever", "Alive", "Show", "Brave",
+        "Power", "Smile", "Angel", "Sunshine", "Wonder"
+      ]
+    },
+    {
+      "name": "Summer Hits",
+      "easy": [
+        "Summer", "Sunshine", "Sun", "Beach", "Ocean",
+        "Waves", "Water", "Blue", "Sky", "Love",
+        "Baby", "Dance", "Party", "Music", "Radio",
+        "Drive", "Wild", "Young", "Free", "Tonight"
+      ],
+      "medium": [
+        "Paradise", "Island", "Vacation", "Holiday", "Heat",
+        "Fire", "Sunset", "Sunrise", "Moon", "Weekend",
+        "Friday", "Saturday", "Highway", "Ride", "Forever"
+      ],
+      "hard": [
+        "Tropical", "Coconut", "Pineapple", "Watermelon", "Lemonade",
+        "Pool", "Swim", "Sand", "Cruise", "Car",
+        "Kissing", "Romance", "Friends", "Midnight", "Rhythm"
+      ]
+    },
+    {
+      "name": "Bailey's Playlist 2026",
+      "easy": [
+        "Love", "Heart", "Baby", "Time", "Home",
+        "Night", "Life", "Stay", "Feel", "Dream",
+        "Eyes", "Mind", "World", "Forever", "Together",
+        "Smile", "Kiss", "Good", "Bad", "Tears"
+      ],
+      "medium": [
+        "Summer", "Lonely", "Blue", "Falling", "Beautiful",
+        "Wild", "Ocean", "Heaven", "Angel", "Sorry",
+        "Goodbye", "Maybe", "Someone", "Young", "Remember"
+      ],
+      "hard": [
+        "Apartment", "Ghost", "Orange", "Homesick", "Passenger",
+        "Coffee", "Roses", "Sweater", "California", "Midnight",
+        "Dancing", "Broken", "Somewhere", "Stranger", "Photograph"
+      ]
+    }
+  ]
+}
