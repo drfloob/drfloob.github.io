@@ -73,6 +73,9 @@ all categories. It is not stored in decks.json.
 - Card is landscape 3:2, as large as fits: about `min(92vw, available height * 1.5)`,
   capped near 960px. It must fit at 1180x820, 820x1180, 1024x768, 390x844 and 844x390
   with the button fully visible.
+- Always landscape on touch devices: held upright, CSS turns the whole app 90deg
+  clockwise (iOS has no orientation lock for web pages). The replay dialog is in
+  the top layer, so it is turned separately.
 - Word starts at about 30% of card height and shrinks until it fits 80% of card
   width on one line. Refit on resize. Longest word: "Superstition"/"Frankenstein".
 - Button is at least 64px tall (48px on short screens). Tapping the card does the same.
