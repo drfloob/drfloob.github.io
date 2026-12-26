@@ -4,12 +4,19 @@ const KEY = 'gtm-grego-v1';
 const MIC = '<svg class="mic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const $ = (id) => document.getElementById(id);
 const carousel = $('carousel'), pile = $('pile'), deck = $('deck'), card = $('card');
-const front = $('front'), word = $('word'), mics = $('mics');
+const front = $('front'), word = $('word'), mics = $('mics'), hint = $('hint');
 const frontArt = $('front-art'), backArt = $('back-art'), underArt = $('under-art');
 const btn = $('flip'), count = $('count'), live = $('live'), error = $('error');
+const menuBtn = $('menu-btn'), menu = $('menu'), scrim = $('scrim');
+const menuHint = $('menu-hint'), hintWhy = $('hint-why'), menuReplay = $('menu-replay');
+const replay = $('replay'), resetDeckBtn = $('reset-deck'), resetAllBtn = $('reset-all');
+const step1 = $('step-1'), step2 = $('step-2'), confirmText = $('confirm-text');
+const resetConfirm = $('reset-confirm'), resetBack = $('reset-back');
+const resetDeckSub = $('reset-deck-sub'), resetAllSub = $('reset-all-sub'), resetCancel = $('reset-cancel');
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-let decks = [], levels = {}, S = { deck: '', faceUp: false, decks: {} };
+let decks = [], levels = {}, hints = new Map();
+let S = { deck: '', faceUp: false, decks: {} };
 let token = 0, busy = false, awake = false;
 
 const shuffle = (a) => {
@@ -24,15 +31,28 @@ const key = (c) => `${c.word}\t${c.level}`;
 const sameCards = (a, b) => [...a].map(key).sort().join('\n') === [...b].map(key).sort().join('\n');
 const done = (a) => a.finished.then(() => true, () => false);
 const stopAll = () => pile.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+const hintFor = (c) => (c ? hints.get(c.word.toLowerCase()) : undefined);
 
 function parse(data) {
   levels = data.difficulty_key;
-  const out = data.categories.map((c) => ({
+  const order = Object.keys(levels);
+  const cats = data.categories.map((c) => ({
+    id: c.name,
     name: c.name,
-    cards: Object.keys(levels).flatMap((lv) => (c[lv] || []).map((word) => ({ word, level: lv }))),
+    cards: order.flatMap((lv) => (c[lv] || []).map((word) => ({ word, level: lv }))),
   }));
-  if (!out.length) throw new Error('no decks');
-  return out;
+  if (!cats.length) throw new Error('no decks');
+  const all = new Map();
+  for (const { word, level } of cats.flatMap((d) => d.cards)) {
+    const k = word.toLowerCase();
+    const prev = all.get(k);
+    if (!prev) all.set(k, { word, level });
+    else if (levels[level].microphones < levels[prev.level].microphones) prev.level = level;
+  }
+  hints = new Map(Object.entries(data.hints || {})
+    .filter(([, v]) => typeof v === 'string' && v.trim())
+    .map(([k, v]) => [k.toLowerCase(), v.trim()]));
+  return [{ id: '*', name: 'Everything', cards: [...all.values()] }, ...cats];
 }
 
 function load() {
@@ -43,12 +63,12 @@ function save() {
 }
 
 function cur() {
-  const d = decks.find((x) => x.name === S.deck) || decks[0];
-  S.deck = d.name;
-  let st = S.decks[d.name];
+  const d = decks.find((x) => x.id === S.deck) || decks[0];
+  S.deck = d.id;
+  let st = S.decks[d.id];
   if (!st || !Array.isArray(st.order) || !Number.isInteger(st.pos) ||
       st.pos < 0 || st.pos > st.order.length || !sameCards(st.order, d.cards)) {
-    st = S.decks[d.name] = { order: shuffle(d.cards), pos: 0 };
+    st = S.decks[d.id] = { order: shuffle(d.cards), pos: 0 };
   }
   return { d, st };
 }
@@ -73,38 +93,53 @@ function buildCarousel() {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'deck-item';
-    b.dataset.name = d.name;
+    b.dataset.id = d.id;
     const mini = document.createElement('span');
     mini.className = 'mini';
     mini.innerHTML = getTheme(d.name).back;
     const label = document.createElement('span');
     label.textContent = d.name;
     b.append(mini, label);
-    b.addEventListener('click', () => switchDeck(d.name));
+    b.addEventListener('click', () => switchDeck(d.id));
     return b;
   }));
 }
 
 function highlight() {
   for (const b of carousel.children) {
-    const on = b.dataset.name === S.deck;
+    const on = b.dataset.id === S.deck;
     b.setAttribute('aria-pressed', String(on));
     if (on) carousel.scrollLeft = b.offsetLeft - (carousel.clientWidth - b.offsetWidth) / 2;
   }
 }
 
-function fit() {
-  if (!word.textContent) return;
-  const max = front.clientWidth * 0.8;
-  let size = pile.clientHeight * 0.3;
-  word.style.fontSize = `${size}px`;
-  for (let i = 0; i < 12 && word.offsetWidth > max; i++) {
-    size *= (max / word.offsetWidth) * 0.97;
-    word.style.fontSize = `${size}px`;
+function fitText(el, max, start) {
+  let size = start;
+  el.style.fontSize = `${size}px`;
+  for (let i = 0; i < 12 && el.offsetWidth > max; i++) {
+    size *= (max / el.offsetWidth) * 0.97;
+    el.style.fontSize = `${size}px`;
   }
 }
 
+function fit() {
+  if (word.textContent) fitText(word, front.clientWidth * 0.8, pile.clientHeight * 0.3);
+  fitHint();
+}
+
+function fitHint() {
+  if (!hint.hidden) fitText(hint, front.clientWidth * 0.75, pile.clientHeight * 0.075);
+}
+
+function showHint(text) {
+  hint.textContent = `Hint: ${text}`;
+  hint.hidden = false;
+  fitHint();
+  live.textContent = hint.textContent;
+}
+
 function setCard(c, up = !!c) {
+  hint.hidden = true;
   card.classList.toggle('is-down', !up);
   word.textContent = c ? c.word : '';
   mics.innerHTML = c ? MIC.repeat(levels[c.level].microphones) : '';
@@ -122,6 +157,15 @@ function render() {
   const { st } = cur();
   setCard(S.faceUp ? st.order[st.pos - 1] : null);
   paint();
+}
+
+function faceDown() {
+  token += 1;
+  busy = false;
+  stopAll();
+  S.faceUp = false;
+  save();
+  render();
 }
 
 function slideOff() {
@@ -190,17 +234,59 @@ async function press() {
   }
 }
 
-function switchDeck(name) {
-  if (name === S.deck) return;
-  token += 1;
-  busy = false;
-  stopAll();
-  S.deck = name;
-  S.faceUp = false;
-  save();
-  applyTheme(name);
+function switchDeck(id) {
+  if (id === S.deck) return;
+  S.deck = id;
+  applyTheme(cur().d.name);
   highlight();
-  render();
+  faceDown();
+}
+
+function resetDeck() {
+  const { d } = cur();
+  S.decks[d.id] = { order: shuffle(d.cards), pos: 0 };
+  faceDown();
+}
+
+function resetAll() {
+  for (const d of decks) S.decks[d.id] = { order: shuffle(d.cards), pos: 0 };
+  faceDown();
+}
+
+function menuState() {
+  const { st } = cur();
+  if (!S.faceUp || busy) return 'Flip a card first';
+  if (!hints.size) return 'No hints yet';
+  if (!hintFor(st.order[st.pos - 1])) return 'No hint for this card';
+  return '';
+}
+
+function openMenu() {
+  const why = menuState();
+  menuHint.disabled = !!why;
+  hintWhy.textContent = why;
+  hintWhy.hidden = !why;
+  menu.hidden = scrim.hidden = false;
+  menuBtn.setAttribute('aria-expanded', 'true');
+}
+
+function closeMenu() {
+  menu.hidden = scrim.hidden = true;
+  menuBtn.setAttribute('aria-expanded', 'false');
+}
+
+function showStep(n) {
+  step1.hidden = n !== 1;
+  step2.hidden = n !== 2;
+  replay.setAttribute('aria-labelledby', n === 1 ? 'replay-title' : 'confirm-title');
+}
+
+function openReplay() {
+  const { d, st } = cur();
+  resetDeckSub.textContent = `${d.name}, ${st.pos} of ${st.order.length}`;
+  resetAllSub.textContent = `All ${decks.length} decks go back to 0`;
+  showStep(1);
+  replay.showModal();
 }
 
 async function init() {
@@ -219,16 +305,36 @@ async function init() {
     faceUp: saved.faceUp === true,
     decks: saved.decks && typeof saved.decks === 'object' ? saved.decks : {},
   };
-  const { st } = cur();
+  const { d, st } = cur();
   if (st.pos === 0) S.faceUp = false;
-  applyTheme(S.deck);
+  applyTheme(d.name);
   buildCarousel();
   highlight();
   render();
   save();
   btn.addEventListener('click', press);
   pile.addEventListener('click', press);
-  new ResizeObserver(() => fit()).observe(pile);
+  menuBtn.addEventListener('click', () => (menu.hidden ? openMenu() : closeMenu()));
+  scrim.addEventListener('click', closeMenu);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) closeMenu(); });
+  menuHint.addEventListener('click', () => {
+    if (menuState()) return;
+    closeMenu();
+    showHint(hintFor(cur().st.order[cur().st.pos - 1]));
+  });
+  menuReplay.addEventListener('click', () => { closeMenu(); openReplay(); });
+  resetDeckBtn.addEventListener('click', () => { replay.close(); resetDeck(); });
+  resetAllBtn.addEventListener('click', () => {
+    confirmText.textContent = `This resets all ${decks.length} decks. You can't undo it.`;
+    showStep(2);
+    resetBack.focus();
+  });
+  resetBack.addEventListener('click', () => { showStep(1); resetAllBtn.focus(); });
+  resetConfirm.addEventListener('click', () => { replay.close(); resetAll(); });
+  resetCancel.addEventListener('click', () => replay.close());
+  replay.addEventListener('close', () => showStep(1));
+  replay.addEventListener('click', (e) => { if (e.target === replay) replay.close(); });
+  new ResizeObserver(fit).observe(pile);
   document.addEventListener('visibilitychange', () => {
     if (awake && !document.hidden) keepAwake();
   });

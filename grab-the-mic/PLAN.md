@@ -36,10 +36,30 @@ paths are relative. Target: iPad Safari 16+; must also work on phones and laptop
 - Words repeat across decks, and can repeat within one, even at different levels.
   Treat every entry as its own card; never look a card up by its word.
 
+### Hints (optional)
+
+A top-level `"hints"` object maps a word to one related word. It is shared by all
+decks and matched ignoring case. Missing, blank or non-text entries mean "no hint".
+
+    "hints": { "Tomorrow": "Annie", "Thunder": "Lightning" }
+
+### Everything deck
+
+A built-in deck called "Everything", first in the carousel, built by app.js from
+all categories. It is not stored in decks.json.
+
+- Each word appears once, matched ignoring case, using the first spelling found.
+- When decks disagree on difficulty, use the fewest microphones: with every genre
+  allowed, a word is as easy as its easiest deck.
+- It has its own shuffle and progress, separate from the other decks.
+- Its internal id is `*`, so it can't clash with a category name. Other decks keep
+  using their name as id, so progress already saved stays valid.
+- Its theme is `getTheme("Everything")`. It is the default on a first visit.
+
 ## Screen
 
     +--------------------------------------------------+
-    |  Grab the Mic  Grego Edition                     |  small title
+    |  Grab the Mic  Grego Edition                [=]  |  title, menu
     |  [ Deck A ]  [ DECK B ]  [ Deck C ]  [ De        |  carousel
     |            +------------------------+            |
     |            |          WORD          |            |  card, 3:2
@@ -100,6 +120,48 @@ decks.json (compare sorted word+level lists, so duplicates count).
 - Insert deck names and words with `textContent`, never `innerHTML`. Only theme art
   from themes.js goes through `innerHTML`.
 
+## Menu
+
+A burger button (at least 44x44, `aria-label="Menu"`, `aria-expanded`) at the top
+right of the header opens a small panel below it with two items, icon plus label:
+
+- **Hint** (light bulb icon). Shows the hint on the card, closes the menu.
+  Disabled when the card is face down or animating ("Flip a card first") or the word
+  has no hint ("No hint for this card"); that reason is a small second line.
+- **Replay** (circular arrow icon). Closes the menu and opens the replay dialog.
+
+The menu closes on an outside tap, Escape, or choosing an item. An outside tap only
+closes it: it must not also flip a card or switch decks (use a transparent backdrop).
+On short screens (max-height 500px) the button must not cover the carousel or shrink
+the card; reserve space at the carousel's right instead.
+
+**Hint on the card:** "Hint: Annie" on one line above the word, inside y 85-120 of the
+600x400 art (about 21-30% of the card height), in `--ink`, shrinking to fit 75% of
+the width. It leaves with the card and is not saved. It is announced through the
+live region.
+
+**Replay dialog:** a native `<dialog>` opened with `showModal()`. Title "Start over?".
+Buttons, each at least 48px tall:
+
+- "This deck", with the deck name and progress below, such as "Rock, 12 of 50"
+- "All decks", with "All 13 decks go back to 0" below (use the real number)
+- "Cancel", which has initial focus. Escape and tapping the backdrop also cancel.
+
+"All decks" does not reset right away. It switches the same dialog to a second step:
+title "Are you sure?", text "This resets all 13 decks. You can't undo it." (real
+number), and buttons "Yes, reset all decks" and "Go back". "Go back" has initial
+focus and returns to the first step. Escape and tapping the backdrop close the
+dialog without resetting. The dialog always opens on the first step. "Yes" must not
+sit where "All decks" was, so a double tap can't confirm by accident. "This deck"
+has no second step.
+
+Resetting reshuffles the deck, sets it to 0 and shows it face down, canceling any
+animation in the same way as a deck switch. "All decks" does this for every deck,
+including Everything, and stays on the current deck. Resetting only this deck leaves
+all other progress alone.
+
+Menu and dialog use the current deck's colors: `--card` background, `--ink` text.
+
 ## Interface between app.js and themes.js
 
     export function getTheme(deckName)
@@ -138,6 +200,7 @@ Colors below are starting points; adjust them to meet the contrast rules.
 
 | Deck | Stage / card / ink / accent | Font | Face art | Card back |
 |---|---|---|---|---|
+| Everything | `#1a1040` / `#ffffff` / `#1a1040` / `#c2187a` | Avenir Next, heavy | Kaleidoscope: mirrored jewel-colored triangles and diamonds framing all four edges | Full-bleed kaleidoscope with 12 mirrored sectors: rings of triangles, diamonds and petals in jewel colors around a central star |
 | Broadway Musicals | `#3b0a14` / `#fff4dc` / `#5a0f1c` / `#c8860d` | Didot, bold | Red curtains gathered at both sides, scalloped valance on top | Closed red curtain folds, ring of marquee bulbs around a gold star |
 | 90s-2000s | `#1f1b5c` / `#e6f4ff` / `#1f1b5c` / `#e0218a` | Futura, bold | Squiggles, triangles and dots in the corners | A shiny CD made of pastel wedges on hot pink |
 | Throwbacks (60s-80s) | `#4a2412` / `#fbe8c4` / `#4a2412` / `#d2521a` | Rockwell, bold | Orange, mustard and brown rainbow stripes sweeping through two corners | Vinyl record with an orange label on mustard |
@@ -157,5 +220,6 @@ Where one accent cannot pass on both card and stage (Halloween), themes may add
 ## Build order
 
 1. **Playable with designs:** everything above.
-2. **iPad polish:** home screen icon, full screen, offline play, testing on the
+2. **Menu and Everything deck:** replay, hints, kaleidoscope theme.
+3. **iPad polish:** home screen icon, full screen, offline play, testing on the
    real iPad.

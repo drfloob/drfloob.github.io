@@ -660,6 +660,167 @@ function playlistBack() {
 }
 
 // ---------------------------------------------------------------------------
+// Everything (built-in deck): kaleidoscope of cut-glass shards.
+// A 30-degree wedge is tiled by 17 triangles that share edges with no gaps.
+// The wedge is mirrored across its 30-degree edge (true reflection, same colors),
+// and the 60-degree pair is rotated six times. Shards that touch a mirror line
+// join their reflections into larger diamonds, arrowheads and star points.
+
+const KAL_PAL = ['#c2137a', '#5b2bb8', '#2456e0', '#14a8a0', '#0f8a52', '#ff6f59', '#ffc233', '#ffd1e6', '#bff5ee'];
+const KAL_LIGHT = new Set(['#ffc233', '#ffd1e6', '#bff5ee']);
+
+// Zipper triangulation of two polylines (A inner, B outer) that are monotone in
+// key() and share their first and last key values. Returns index triples.
+function zipper(A, B, key) {
+  const tris = [];
+  let i = 0;
+  let j = 0;
+  while (i < A.length - 1 || j < B.length - 1) {
+    const canA = i < A.length - 1;
+    const canB = j < B.length - 1;
+    if (canB && (!canA || key(B[j + 1]) <= key(A[i + 1]))) {
+      tris.push([A[i], B[j], B[j + 1]]);
+      j++;
+    } else {
+      tris.push([A[i], A[i + 1], B[j]]);
+      i++;
+    }
+  }
+  return tris;
+}
+
+// Index of each triangle's mirror image, given a vertex mirror map mv.
+function mirrorTris(tris, mv) {
+  const key = (t) => [...t].sort((a, b) => a - b).join(',');
+  const idx = new Map(tris.map((t, i) => [key(t), i]));
+  return tris.map((t) => {
+    const m = idx.get(key(t.map(mv)));
+    if (m === undefined) throw new Error('mirror shard missing');
+    return m;
+  });
+}
+
+// Greedy coloring: shards that share an edge differ, and two light colors never
+// touch. If mirrorOf is given, each shard and its mirror get the same color.
+function colorShards(tris, mirrorOf = null) {
+  const edges = new Map();
+  tris.forEach((t, ti) => {
+    for (let e = 0; e < 3; e++) {
+      const a = t[e];
+      const b = t[(e + 1) % 3];
+      const k = Math.min(a, b) + ',' + Math.max(a, b);
+      if (!edges.has(k)) edges.set(k, []);
+      edges.get(k).push(ti);
+    }
+  });
+  const nb = tris.map(() => new Set());
+  for (const list of edges.values()) {
+    for (const x of list) for (const y of list) if (x !== y) nb[x].add(y);
+  }
+  const col = new Array(tris.length).fill(null);
+  const clash = (a, b) => a === b || (KAL_LIGHT.has(a) && KAL_LIGHT.has(b));
+  const fits = (ti, c) => [...nb[ti]].every((n) => col[n] === null || !clash(col[n], c));
+  for (let ti = 0; ti < tris.length; ti++) {
+    if (col[ti] !== null) continue;
+    const mi = mirrorOf ? mirrorOf[ti] : ti;
+    if (mi !== ti && nb[ti].has(mi)) throw new Error('mirror pair is adjacent');
+    // Start each shard's search at a different palette index so all colors get used.
+    const start = ti % KAL_PAL.length;
+    const order = KAL_PAL.slice(start).concat(KAL_PAL.slice(0, start));
+    const c = order.find((p) => fits(ti, p) && (mi === ti || (col[mi] === null && fits(mi, p))));
+    if (!c) throw new Error('no color for shard ' + ti);
+    col[ti] = c;
+    if (mi !== ti) col[mi] = c;
+  }
+  return col;
+}
+
+function kalSub(pts) {
+  return 'M' + pts.map(([x, y]) => `${RND(x)} ${RND(y)}`).join('L') + 'Z';
+}
+
+// Wedge vertices as [radius, degrees] from the center (300,200).
+// Layers: center, L1 (r~90-120), L2 (r~190-262), L3 (r~414-452, beyond the corners).
+// Endpoints of each layer sit on the two wedge edges at 0 and 30 degrees, at uneven radii.
+const KAL_WEDGE_PTS = [
+  [0, 0],
+  [92, 0], [120, 10], [86, 20], [112, 30],
+  [214, 0], [244, 8], [190, 17], [232, 24], [262, 30],
+  [414, 0], [446, 11], [428, 19], [452, 30],
+];
+const KAL_WEDGE_TRIS = [
+  [0, 1, 2], [0, 2, 3], [0, 3, 4],
+  ...zipper([1, 2, 3, 4], [5, 6, 7, 8, 9], (v) => KAL_WEDGE_PTS[v][1]),
+  ...zipper([5, 6, 7, 8, 9], [10, 11, 12, 13], (v) => KAL_WEDGE_PTS[v][1]),
+];
+const KAL_WEDGE_COLS = colorShards(KAL_WEDGE_TRIS, null);
+
+function kaleidoscopeBack() {
+  const cx = 300;
+  const cy = 200;
+  const toXY = (r, deg) => [cx + r * Math.cos(rad(deg)), cy + r * Math.sin(rad(deg))];
+  const paths = new Map();
+  KAL_WEDGE_TRIS.forEach((t, ti) => {
+    const c = KAL_WEDGE_COLS[ti];
+    for (let m = 0; m < 2; m++) {
+      for (let k = 0; k < 6; k++) {
+        const xy = t.map((v) => {
+          const [r, deg] = KAL_WEDGE_PTS[v];
+          return toXY(r, (m ? 60 - deg : deg) + 60 * k);
+        });
+        paths.set(c, (paths.get(c) || '') + kalSub(xy));
+      }
+    }
+  });
+  const body = [...paths].map(([c, d]) => `<path d="${d}" fill="${c}"/>`).join('');
+  return svg(body);
+}
+
+// Face border: a continuous band of shards on each edge, bleeding off the card.
+// Top band: bleed line at y=-20 against a zigzag at y=34/52 (about 50 deep).
+// Left band: bleed line at x=-20 against a zigzag at x=25/45 (about 45 deep).
+// Top and left bands are drawn once; bottom and right come from mirror transforms.
+// Both bands are symmetric about their own mid-line, and their colors are paired.
+const KAL_TOP_PTS = [
+  ...[-30, 45, 135, 225, 300, 375, 465, 555, 630].map((x) => [x, -20]),
+  ...Array.from({ length: 15 }, (_, i) => [-30 + (660 / 14) * i, i % 2 === 0 ? 34 : 52]),
+];
+const KAL_TOP_MV = (v) => (v <= 8 ? 8 - v : 32 - v);
+// Left half zipped; the centre shard is its own mirror (apex on the axis); right half mirrors the left.
+const KAL_TOP_LEFT = zipper([9, 10, 11, 12, 13, 14, 15], [0, 1, 2, 3, 4], (v) => KAL_TOP_PTS[v][0]);
+const KAL_TOP_TRIS = [...KAL_TOP_LEFT, [4, 15, 17], ...KAL_TOP_LEFT.map((t) => t.map(KAL_TOP_MV))];
+const KAL_TOP_COLS = colorShards(KAL_TOP_TRIS, mirrorTris(KAL_TOP_TRIS, KAL_TOP_MV));
+
+const KAL_LEFT_PTS = [
+  ...Array.from({ length: 9 }, (_, i) => [-20, 200 + 42.5 * (i - 4)]),
+  ...Array.from({ length: 17 }, (_, i) => [i % 2 === 0 ? 25 : 45, 30 + 21.25 * i]),
+];
+const KAL_LEFT_MV = (v) => (v <= 8 ? 8 - v : 34 - v);
+// Upper half zipped; the centre shard is its own mirror (apex on the axis); lower half mirrors the upper.
+const KAL_LEFT_UP = zipper([9, 10, 11, 12, 13, 14, 15, 16], [0, 1, 2, 3, 4], (v) => KAL_LEFT_PTS[v][1]);
+const KAL_LEFT_TRIS = [...KAL_LEFT_UP, [4, 16, 18], ...KAL_LEFT_UP.map((t) => t.map(KAL_LEFT_MV))];
+const KAL_LEFT_COLS = colorShards(KAL_LEFT_TRIS, mirrorTris(KAL_LEFT_TRIS, KAL_LEFT_MV));
+
+function kaleidoscopeFace() {
+  const bandPaths = (pts, tris, cols) => {
+    const m = new Map();
+    tris.forEach((t, ti) => {
+      const c = cols[ti];
+      m.set(c, (m.get(c) || '') + kalSub(t.map((v) => pts[v])));
+    });
+    return [...m].map(([c, d]) => `<path d="${d}" fill="${c}"/>`).join('');
+  };
+  const top = bandPaths(KAL_TOP_PTS, KAL_TOP_TRIS, KAL_TOP_COLS);
+  const left = bandPaths(KAL_LEFT_PTS, KAL_LEFT_TRIS, KAL_LEFT_COLS);
+  return svg(
+    top +
+      `<g transform="translate(0 400) scale(1 -1)">${top}</g>` +
+      left +
+      `<g transform="translate(600 0) scale(-1 1)">${left}</g>`
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Default for decks not listed here.
 
 const DEFAULT_THEME = {
@@ -857,6 +1018,21 @@ const THEMES = {
     transform: 'none',
     face: playlistFace(),
     back: playlistBack(),
+  },
+  Everything: {
+    stage: '#1a1040',
+    stageInk: '#ffffff',
+    stageAccent: '#ff6fbf',
+    card: '#ffffff',
+    ink: '#1a1040',
+    accent: '#c2187a',
+    button: '#c2187a',
+    buttonInk: '#ffffff',
+    font: "'Avenir Next', 'Segoe UI', Helvetica, Arial, sans-serif",
+    weight: 900,
+    transform: 'none',
+    face: kaleidoscopeFace(),
+    back: kaleidoscopeBack(),
   },
 };
 

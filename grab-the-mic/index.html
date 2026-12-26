@@ -10,8 +10,24 @@
 </head>
 <body>
 <div class="app">
-  <header><h1>Grab the Mic <span>Grego Edition</span></h1></header>
-  <nav class="carousel" id="carousel" aria-label="Expansion decks"></nav>
+  <div class="top">
+    <header><h1>Grab the Mic <span>Grego Edition</span></h1></header>
+    <nav class="carousel" id="carousel" aria-label="Expansion decks"></nav>
+    <button class="menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="scrim" id="scrim" hidden></div>
+    <div class="menu" id="menu" hidden>
+      <button class="mi" id="menu-hint" type="button">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
+        <span class="mi-text"><span>Hint</span><span class="why" id="hint-why"></span></span>
+      </button>
+      <button class="mi" id="menu-replay" type="button">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg>
+        <span>Replay</span>
+      </button>
+    </div>
+  </div>
   <section class="stage">
     <div class="pile" id="pile" aria-hidden="true">
       <div class="under"><div class="art" id="under-art"></div></div>
@@ -19,6 +35,7 @@
         <div class="card is-down" id="card">
           <div class="face front" id="front">
             <div class="art" id="front-art"></div>
+            <p class="hint" id="hint" hidden></p>
             <p class="word" id="word"></p>
             <div class="mics" id="mics"></div>
           </div>
@@ -34,6 +51,22 @@
   </footer>
   <p class="sr" id="live" aria-live="polite"></p>
 </div>
+<dialog class="replay" id="replay" aria-labelledby="replay-title">
+  <div class="sheet">
+    <div class="step" id="step-1">
+      <h2 id="replay-title">Start over?</h2>
+      <button class="opt" id="reset-deck" type="button"><span>This deck</span><small id="reset-deck-sub"></small></button>
+      <button class="opt" id="reset-all" type="button"><span>All decks</span><small id="reset-all-sub"></small></button>
+      <button class="opt cancel" id="reset-cancel" type="button" autofocus>Cancel</button>
+    </div>
+    <div class="step" id="step-2" hidden>
+      <h2 id="confirm-title">Are you sure?</h2>
+      <p id="confirm-text"></p>
+      <button class="opt cancel" id="reset-back" type="button">Go back</button>
+      <button class="opt" id="reset-confirm" type="button">Yes, reset all decks</button>
+    </div>
+  </div>
+</dialog>
 <script type="module" src="app.js"></script>
 </body>
 </html>
