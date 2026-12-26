@@ -73,6 +73,12 @@ all categories. It is not stored in decks.json.
 - Card is landscape 3:2, as large as fits: about `min(92vw, available height * 1.5)`,
   capped near 960px. It must fit at 1180x820, 820x1180, 1024x768, 390x844 and 844x390
   with the button fully visible.
+- Phones (500px tall or less in landscape) use three columns instead: decks
+  scrolling vertically, card at full height, then title, menu, button and count.
+  Check with the browser bar showing: about 863x327 and 667x280, not the full screen.
+- Full screen: on phones the first flip enters it and locks landscape where the
+  browser allows (Android). The menu toggles it. iPhone Safari can't, so its menu
+  says to use Add to Home Screen, which opens without browser bars.
 - Always landscape on touch devices: held upright, CSS turns the whole app 90deg
   clockwise (iOS has no orientation lock for web pages). The replay dialog is in
   the top layer, so it is turned separately.

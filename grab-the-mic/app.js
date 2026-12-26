@@ -9,6 +9,7 @@ const frontArt = $('front-art'), backArt = $('back-art'), underArt = $('under-ar
 const btn = $('flip'), count = $('count'), live = $('live'), error = $('error');
 const menuBtn = $('menu-btn'), menu = $('menu'), scrim = $('scrim');
 const menuHint = $('menu-hint'), hintWhy = $('hint-why'), menuReplay = $('menu-replay');
+const menuFull = $('menu-full'), fullLabel = $('full-label'), fullWhy = $('full-why');
 const replay = $('replay'), resetDeckBtn = $('reset-deck'), resetAllBtn = $('reset-all');
 const step1 = $('step-1'), step2 = $('step-2'), confirmText = $('confirm-text');
 const resetConfirm = $('reset-confirm'), resetBack = $('reset-back');
@@ -17,7 +18,7 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let decks = [], levels = {}, hints = new Map();
 let S = { deck: '', faceUp: false, decks: {} };
-let token = 0, busy = false, awake = false;
+let token = 0, busy = false, awake = false, autoFull = false;
 
 const shuffle = (a) => {
   a = [...a];
@@ -105,11 +106,18 @@ function buildCarousel() {
   }));
 }
 
-function highlight() {
+function highlight(behavior = 'smooth') {
   for (const b of carousel.children) {
     const on = b.dataset.id === S.deck;
     b.setAttribute('aria-pressed', String(on));
-    if (on) carousel.scrollLeft = b.offsetLeft - (carousel.clientWidth - b.offsetWidth) / 2;
+    // The carousel is a row, or a column on phones. Only one axis can scroll.
+    if (on) {
+      carousel.scrollTo({
+        left: b.offsetLeft - (carousel.clientWidth - b.offsetWidth) / 2,
+        top: b.offsetTop - (carousel.clientHeight - b.offsetHeight) / 2,
+        behavior,
+      });
+    }
   }
 }
 
@@ -192,8 +200,34 @@ function keepAwake() {
   navigator.wakeLock?.request('screen').catch(() => {});
 }
 
+// iPhone Safari has no fullscreen for pages; there the menu points to Add to Home Screen.
+const root = document.documentElement;
+const canFull = () => !!(document.fullscreenEnabled && root.requestFullscreen);
+const isPhone = () => matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 500;
+const isApp = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+
+async function goFull() {
+  try {
+    await root.requestFullscreen({ navigationUI: 'hide' });
+    await screen.orientation?.lock?.('landscape');
+  } catch { /* refused, or no orientation lock: the CSS turn still applies */ }
+}
+
+function fullState() {
+  const iphone = /iPhone|iPod/.test(navigator.userAgent);
+  menuFull.hidden = isApp() || !(canFull() || iphone);
+  menuFull.disabled = !canFull();
+  fullWhy.hidden = canFull();
+  fullLabel.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
+}
+
 async function press() {
   if (busy) return;
+  // Needs a tap, so the first flip does it. Once per load, so leaving it sticks.
+  if (!autoFull) {
+    autoFull = true;
+    if (isPhone() && canFull() && !isApp() && !document.fullscreenElement) goFull();
+  }
   busy = true;
   const run = ++token;
   if (!awake) { awake = true; keepAwake(); }
@@ -266,6 +300,7 @@ function openMenu() {
   menuHint.disabled = !!why;
   hintWhy.textContent = why;
   hintWhy.hidden = !why;
+  fullState();
   menu.hidden = scrim.hidden = false;
   menuBtn.setAttribute('aria-expanded', 'true');
 }
@@ -323,6 +358,12 @@ async function init() {
     showHint(hintFor(cur().st.order[cur().st.pos - 1]));
   });
   menuReplay.addEventListener('click', () => { closeMenu(); openReplay(); });
+  menuFull.addEventListener('click', () => {
+    closeMenu();
+    autoFull = true;
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else goFull();
+  });
   resetDeckBtn.addEventListener('click', () => { replay.close(); resetDeck(); });
   resetAllBtn.addEventListener('click', () => {
     confirmText.textContent = `This resets all ${decks.length} decks. You can't undo it.`;
@@ -335,6 +376,7 @@ async function init() {
   replay.addEventListener('close', () => showStep(1));
   replay.addEventListener('click', (e) => { if (e.target === replay) replay.close(); });
   new ResizeObserver(fit).observe(pile);
+  new ResizeObserver(() => highlight('instant')).observe(carousel);
   document.addEventListener('visibilitychange', () => {
     if (awake && !document.hidden) keepAwake();
   });
